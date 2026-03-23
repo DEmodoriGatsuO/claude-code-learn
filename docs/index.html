@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Claude Code 勉強会 — AI駆動の自律型コーディングエージェントを体験しよう</title>
+  <meta name="description" content="Anthropic が開発した AI コーディングエージェント「Claude Code」の概要・活用法・デモをわかりやすく紹介する勉強会です。エンジニア・非エンジニア問わず歓迎！" />
+
+  <!-- OGP -->
+  <meta property="og:title" content="Claude Code 勉強会" />
+  <meta property="og:description" content="AI駆動の自律型コーディングエージェントを体験しよう" />
+  <meta property="og:type" content="website" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Heebo:wght@400;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── Reset & Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --dark:    #1A1A2E;
+      --light:   #F4F6F9;
+      --salmon:  #CC785C;
+      --blue:    #4A90D9;
+      --gray:    #64748B;
+      --card-bg: #FFFFFF;
+      --border:  #E2E8F0;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background: var(--light);
+      color: var(--dark);
+      line-height: 1.7;
+    }
+
+    /* ── Utility ── */
+    .container { max-width: 900px; margin: 0 auto; padding: 0 1.5rem; }
+    .tag {
+      display: inline-block;
+      background: var(--salmon);
+      color: #fff;
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      padding: .25rem .75rem;
+      border-radius: 999px;
+    }
+    .btn {
+      display: inline-block;
+      padding: .85rem 2.2rem;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 1rem;
+      text-decoration: none;
+      transition: opacity .2s, transform .15s;
+    }
+    .btn:hover { opacity: .88; transform: translateY(-2px); }
+    .btn-primary { background: var(--salmon); color: #fff; }
+    .btn-outline { background: transparent; color: #fff; border: 2px solid rgba(255,255,255,.6); }
+    .section { padding: 5rem 0; }
+    .section-alt { background: var(--card-bg); }
+    h2.section-title {
+      font-family: 'Heebo', sans-serif;
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      font-weight: 900;
+      margin-bottom: .5rem;
+    }
+    .section-sub { color: var(--gray); margin-bottom: 3rem; }
+
+    /* ── Hero ── */
+    #hero {
+      background: var(--dark);
+      color: #fff;
+      padding: 6rem 0 5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    #hero::before {
+      content: '';
+      position: absolute;
+      right: -8%;
+      top: -20%;
+      width: 520px;
+      height: 520px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(204,120,92,.35) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    #hero::after {
+      content: '';
+      position: absolute;
+      left: -5%;
+      bottom: -30%;
+      width: 380px;
+      height: 380px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(74,144,217,.2) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-eyebrow { margin-bottom: 1.25rem; }
+    #hero h1 {
+      font-family: 'Heebo', sans-serif;
+      font-size: clamp(2.2rem, 6vw, 3.8rem);
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 1.25rem;
+    }
+    #hero h1 span { color: var(--salmon); }
+    .hero-desc {
+      font-size: 1.1rem;
+      color: rgba(255,255,255,.8);
+      max-width: 580px;
+      margin-bottom: 2rem;
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem 2rem;
+      margin-bottom: 2.5rem;
+    }
+    .hero-meta-item {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      color: rgba(255,255,255,.85);
+      font-size: .95rem;
+    }
+    .hero-meta-item svg { flex-shrink: 0; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 1rem; }
+
+    /* ── About ── */
+    .about-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2.5rem;
+    }
+    .about-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.75rem;
+      position: relative;
+    }
+    .about-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 4px; height: 100%;
+      background: var(--salmon);
+      border-radius: 12px 0 0 12px;
+    }
+    .about-card-icon { font-size: 1.8rem; margin-bottom: .75rem; }
+    .about-card h3 { font-weight: 700; margin-bottom: .4rem; }
+    .about-card p { color: var(--gray); font-size: .92rem; }
+
+    /* ── Schedule ── */
+    .timeline { position: relative; padding-left: 1.75rem; }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: linear-gradient(to bottom, var(--salmon), var(--blue));
+      border-radius: 2px;
+    }
+    .tl-item { position: relative; padding-bottom: 2.5rem; }
+    .tl-item:last-child { padding-bottom: 0; }
+    .tl-dot {
+      position: absolute;
+      left: -1.75rem;
+      top: .3rem;
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      background: var(--salmon);
+      border: 3px solid var(--card-bg);
+      transform: translateX(-5px);
+    }
+    .tl-time {
+      font-size: .82rem;
+      font-weight: 700;
+      color: var(--salmon);
+      letter-spacing: .06em;
+      margin-bottom: .2rem;
+    }
+    .tl-item h3 { font-weight: 700; margin-bottom: .3rem; }
+    .tl-item p { color: var(--gray); font-size: .92rem; }
+
+    /* ── Audience ── */
+    .audience-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+    .audience-item {
+      display: flex;
+      align-items: flex-start;
+      gap: .85rem;
+      background: var(--light);
+      border-radius: 10px;
+      padding: 1.25rem;
+    }
+    .audience-item-icon {
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      background: var(--dark);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+    .audience-item p { font-size: .93rem; color: var(--gray); margin-top: .2rem; }
+    .audience-item strong { display: block; font-weight: 700; color: var(--dark); }
+
+    /* ── Highlight Banner ── */
+    #highlight {
+      background: var(--dark);
+      color: #fff;
+      padding: 4rem 0;
+      text-align: center;
+    }
+    #highlight h2 {
+      font-family: 'Heebo', sans-serif;
+      font-size: clamp(1.4rem, 4vw, 2rem);
+      font-weight: 900;
+      margin-bottom: .75rem;
+    }
+    #highlight p { color: rgba(255,255,255,.75); margin-bottom: 2rem; }
+    .highlight-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .75rem;
+      justify-content: center;
+      margin-bottom: 2.5rem;
+    }
+    .badge {
+      background: rgba(255,255,255,.1);
+      border: 1px solid rgba(255,255,255,.2);
+      color: rgba(255,255,255,.9);
+      border-radius: 8px;
+      padding: .5rem 1.1rem;
+      font-size: .88rem;
+      font-weight: 500;
+    }
+    .badge span { color: var(--salmon); margin-right: .3rem; }
+
+    /* ── FAQ ── */
+    details {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: .75rem;
+      background: var(--card-bg);
+      overflow: hidden;
+    }
+    summary {
+      padding: 1.1rem 1.4rem;
+      font-weight: 700;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after {
+      content: '＋';
+      color: var(--salmon);
+      font-size: 1.1rem;
+      transition: transform .2s;
+    }
+    details[open] summary::after { transform: rotate(45deg); }
+    details p { padding: 0 1.4rem 1.2rem; color: var(--gray); font-size: .93rem; }
+
+    /* ── Date Survey ── */
+    .date-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+    .date-card { cursor: pointer; }
+    .date-card input[type="checkbox"] { display: none; }
+    .date-card-inner {
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem 1rem;
+      text-align: center;
+      background: var(--card-bg);
+      transition: border-color .2s, background .2s, transform .15s;
+    }
+    .date-card:hover .date-card-inner { transform: translateY(-2px); border-color: var(--salmon); }
+    .date-card input:checked + .date-card-inner {
+      border-color: var(--salmon);
+      background: rgba(204,120,92,.08);
+    }
+    .date-card-day { display: block; font-weight: 700; font-size: .95rem; color: var(--dark); }
+    .date-card-time { display: block; color: var(--gray); font-size: .83rem; margin-top: .3rem; }
+
+    /* ── CTA ── */
+    #cta {
+      background: linear-gradient(135deg, var(--dark) 0%, #2a1a3e 100%);
+      color: #fff;
+      text-align: center;
+      padding: 5rem 0;
+    }
+    #cta h2 {
+      font-family: 'Heebo', sans-serif;
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 900;
+      margin-bottom: 1rem;
+    }
+    #cta p { color: rgba(255,255,255,.75); margin-bottom: 2rem; font-size: 1.05rem; }
+    .cta-note { font-size: .82rem; color: rgba(255,255,255,.45); margin-top: 1.25rem; }
+
+    /* ── Footer ── */
+    footer {
+      background: #111124;
+      color: rgba(255,255,255,.45);
+      text-align: center;
+      padding: 2rem;
+      font-size: .83rem;
+    }
+    footer a { color: rgba(255,255,255,.6); text-decoration: none; }
+    footer a:hover { color: var(--salmon); }
+
+    /* ── Responsive ── */
+    @media (max-width: 640px) {
+      .btn { padding: .75rem 1.6rem; font-size: .93rem; }
+      .section { padding: 3.5rem 0; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     HERO
+══════════════════════════════════════ -->
+<section id="hero">
+  <div class="container">
+    <p class="hero-eyebrow">
+      <span class="tag">勉強会 イベント</span>
+    </p>
+    <h1>
+      <span>Claude Code</span> で<br />
+      AI コーディングの<br />新時代を体験しよう
+    </h1>
+    <p class="hero-desc">
+      Anthropic が開発した自律型 AI エージェント「Claude Code」の概要・デモ・活用法を
+      わかりやすく紹介します。プログラミング経験がなくても大丈夫！
+    </p>
+
+    <div class="hero-meta">
+      <span class="hero-meta-item">
+        <!-- calendar icon -->
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        2026年〇月〇日（〇）
+      </span>
+      <span class="hero-meta-item">
+        <!-- clock icon -->
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        19:00 〜 20:00（開場 18:55）
+      </span>
+      <span class="hero-meta-item">
+        <!-- location icon -->
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        オンライン開催（Zoom）
+      </span>
+    </div>
+
+    <div class="hero-actions">
+      <a href="#register" class="btn btn-primary">無料で参加登録する →</a>
+      <a href="#schedule" class="btn btn-outline">タイムスケジュールを見る</a>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════
+     ABOUT
+══════════════════════════════════════ -->
+<section class="section">
+  <div class="container">
+    <h2 class="section-title">このイベントについて</h2>
+    <p class="section-sub">Claude Code を知らなくても楽しめる、実践的な入門セッションです。</p>
+
+    <div class="about-grid">
+      <div class="about-card">
+        <div class="about-card-icon">🤖</div>
+        <h3>AI エージェントって何？</h3>
+        <p>「指示するだけでコードを書いてくれる AI」を実際の動作を見ながら体感できます。</p>
+      </div>
+      <div class="about-card">
+        <div class="about-card-icon">🎬</div>
+        <h3>ライブデモあり</h3>
+        <p>実際に Claude Code を動かして、タスクを自律実行する様子をリアルタイムで見られます。</p>
+      </div>
+      <div class="about-card">
+        <div class="about-card-icon">💬</div>
+        <h3>Q&A セッション</h3>
+        <p>「自分の仕事に使えますか？」など、なんでも気軽に質問できる時間を設けます。</p>
+      </div>
+      <div class="about-card">
+        <div class="about-card-icon">🆓</div>
+        <h3>参加費無料</h3>
+        <p>エンジニア・非エンジニア問わず、AI ツールに興味がある方はどなたでも歓迎。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════
+     SCHEDULE
+══════════════════════════════════════ -->
+<section class="section section-alt" id="schedule">
+  <div class="container">
+    <h2 class="section-title">タイムスケジュール</h2>
+    <p class="section-sub">初学者でも置いてけぼりにならないよう丁寧に進めます。</p>
+
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <p class="tl-time">18:55 〜 19:00</p>
+        <h3>開場・受付</h3>
+        <p>Zoom に接続して待機。入室後は自由にチャットで交流できます。</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <p class="tl-time">19:00 〜 19:05</p>
+        <h3>オープニング・自己紹介</h3>
+        <p>本日の流れと登壇者紹介。</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <p class="tl-time">19:05 〜 19:30</p>
+        <h3>【Part 1】Claude Code の概要（25分）</h3>
+        <p>Claude Code とは何か、Anthropic はどんな会社か、開発環境（devContainer）や外部ツール連携（MCP）の仕組みを図解でやさしく解説。</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <p class="tl-time">19:30 〜 19:45</p>
+        <h3>【Part 2】ライブデモ（15分）</h3>
+        <p>「簡単な Web API を FastAPI で作って」などのタスクを実際に Claude Code に指示し、自律実行する様子を実況中継。</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <p class="tl-time">19:45 〜 20:00</p>
+        <h3>【Part 3】Q&A セッション（15分）</h3>
+        <p>「自分の仕事に使えますか？」「費用は？」など何でも OK。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════
+     AUDIENCE
+══════════════════════════════════════ -->
+<section class="section">
+  <div class="container">
+    <h2 class="section-title">こんな方におすすめ</h2>
+    <p class="section-sub">IT 知識ゼロでも OK。「AI って最近よく聞くけど実際どうなの？」という好奇心だけで十分です。</p>
+
+    <div class="audience-list">
+      <div class="audience-item">
+        <div class="audience-item-icon">🧑‍💼</div>
+        <div>
+          <strong>非エンジニアの方</strong>
+          <p>AI ツールに興味があるが、難しくて敬遠していた方。デモを見るだけでも十分楽しめます。</p>
+        </div>
+      </div>
+      <div class="audience-item">
+        <div class="audience-item-icon">👩‍💻</div>
+        <div>
+          <strong>エンジニア・開発者</strong>
+          <p>Claude Code を業務や個人開発に活用したい方。devContainer・MCP 連携など実践的な内容も含みます。</p>
+        </div>
+      </div>
+      <div class="audience-item">
+        <div class="audience-item-icon">🎓</div>
+        <div>
+          <strong>学生・キャリアチェンジ希望者</strong>
+          <p>AI 時代のエンジニアリングがどう変わるか知りたい方。最前線のツールを体感してください。</p>
+        </div>
+      </div>
+      <div class="audience-item">
+        <div class="audience-item-icon">🏢</div>
+        <div>
+          <strong>マネージャー・企画職</strong>
+          <p>チームへの AI ツール導入を検討している方。コスト・リスク・メリットをまとめて把握できます。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════
+     HIGHLIGHT
+══════════════════════════════════════ -->
+<section id="highlight">
+  <div class="container">
+    <h2>セッションで扱うトピック</h2>
+    <p>概要からデモまで、1 回でまるごとキャッチアップできます。</p>
+
+    <div class="highlight-badges">
+      <span class="badge"><span>✦</span>Claude Code とは</span>
+      <span class="badge"><span>✦</span>Anthropic の会社概要</span>
+      <span class="badge"><span>✦</span>Constitutional AI</span>
+      <span class="badge"><span>✦</span>Model Context Protocol</span>
+      <span class="badge"><span>✦</span>devContainer 入門</span>
+      <span class="badge"><span>✦</span>CLI の使い方</span>
+      <span class="badge"><span>✦</span>VS Code 拡張機能</span>
+      <span class="badge"><span>✦</span>ライブコーディングデモ</span>
+      <span class="badge"><span>✦</span>料金プラン比較</span>
+      <span class="badge"><span>✦</span>セキュリティと権限管理</span>
+      <span class="badge"><span>✦</span>推奨リソース</span>
+    </div>
+
+    <a href="#register" class="btn btn-primary">今すぐ参加登録する →</a>
+  </div>
+</section>
+
+
+
+
+<!-- ══════════════════════════════════════
+     DATE SURVEY
+══════════════════════════════════════ -->
+<section class="section section-alt" id="date-survey">
+  <div class="container">
+    <h2 class="section-title">開催日程のご希望をお聞かせください</h2>
+    <p class="section-sub">参加可能な日程・時間帯をお選びください。皆さまのご回答をもとに開催日を確定します。</p>
+
+    <div class="date-grid">
+      <label class="date-card">
+        <input type="checkbox" name="dates" value="mon">
+        <div class="date-card-inner">
+          <span class="date-card-day">月曜日</span>
+          <span class="date-card-time">19:00 〜 20:00</span>
+        </div>
+      </label>
+      <label class="date-card">
+        <input type="checkbox" name="dates" value="tue">
+        <div class="date-card-inner">
+          <span class="date-card-day">火曜日</span>
+          <span class="date-card-time">19:00 〜 20:00</span>
+        </div>
+      </label>
+      <label class="date-card">
+        <input type="checkbox" name="dates" value="wed">
+        <div class="date-card-inner">
+          <span class="date-card-day">水曜日</span>
+          <span class="date-card-time">19:00 〜 20:00</span>
+        </div>
+      </label>
+      <label class="date-card">
+        <input type="checkbox" name="dates" value="thu">
+        <div class="date-card-inner">
+          <span class="date-card-day">木曜日</span>
+          <span class="date-card-time">19:00 〜 20:00</span>
+        </div>
+      </label>
+      <label class="date-card">
+        <input type="checkbox" name="dates" value="fri">
+        <div class="date-card-inner">
+          <span class="date-card-day">金曜日</span>
+          <span class="date-card-time">19:00 〜 20:00</span>
+        </div>
+      </label>
+      <label class="date-card">
+        <input type="checkbox" name="dates" value="sat">
+        <div class="date-card-inner">
+          <span class="date-card-day">土曜日</span>
+          <span class="date-card-time">13:00 〜 14:00</span>
+        </div>
+      </label>
+    </div>
+
+    <div style="text-align:center; margin-top:2.5rem;">
+      <!-- ▼ Google Forms などのアンケート URL に差し替えてください ▼ -->
+      <a href="#" class="btn btn-primary" style="font-size:1rem; padding:.9rem 2.4rem;">
+        アンケートフォームで回答する →
+      </a>
+      <p style="color:var(--gray); font-size:.85rem; margin-top:1rem;">
+        ※ 回答締め切り後、確定した日程をメールでお知らせします。
+      </p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════
+     CTA / REGISTER
+══════════════════════════════════════ -->
+<section id="cta">
+  <div class="container" id="register">
+    <h2>参加登録はこちら</h2>
+    <p>日程確定後、登録を開始します。お気軽にご参加ください。</p>
+
+    <!-- ▼ connpass / Doorkeeper / Peatix などの URL に差し替えてください ▼ -->
+    <a href="#" class="btn btn-primary" style="font-size:1.1rem; padding:1rem 2.8rem;">
+      Connpass で登録する（無料）→
+    </a>
+
+    <p class="cta-note">
+      ※ 登録後、Zoom URL を記載した確認メールをお送りします。
+    </p>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════
+     FOOTER
+══════════════════════════════════════ -->
+<footer>
+  <p>© 2026 Claude Code 勉強会 運営チーム &nbsp;|&nbsp;
+    <a href="https://docs.anthropic.com/claude-code" target="_blank" rel="noopener">Claude Code 公式ドキュメント</a>
+    &nbsp;|&nbsp;
+    <a href="https://www.anthropic.com" target="_blank" rel="noopener">Anthropic</a>
+  </p>
+  <p style="margin-top:.5rem;">本イベントは Anthropic 社の非公式コミュニティイベントです。</p>
+</footer>
+
+</body>
+</html>

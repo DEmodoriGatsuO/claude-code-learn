@@ -1,0 +1,13 @@
+# Ignore everything
+*
+.*
+
+# Explicitly track these files and directories
+!.gitignore
+!README.md
+!CLAUDE.md
+!claude_code_presentation.pptx
+!.devcontainer/
+!.devcontainer/**
+!docs/
+!docs/**

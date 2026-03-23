@@ -1,0 +1,51 @@
+{
+  "name": "Claude Code Presentation Dev",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspace",
+
+  // docker-compose でボリュームを定義済みのため VS Code の自動マウントを無効化
+  // これがないと "Workspace doesn't exist" エラーが発生することがある
+  "workspaceMount": "",
+
+  // ── VS Code 拡張機能 ──────────────────────────────────────────
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "anthropic.claude-code",
+        "ms-azuretools.vscode-docker",
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "yzhang.markdown-all-in-one",
+        "streetsidesoftware.code-spell-checker",
+        "eamodio.gitlens"
+      ],
+      "settings": {
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+        "editor.tabSize": 2,
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "python.defaultInterpreterPath": "/usr/bin/python3",
+        "[python]": {
+          "editor.defaultFormatter": "ms-python.python"
+        }
+      }
+    }
+  },
+
+  // ── コンテナ起動後の初期化スクリプト ────────────────────────
+  "postCreateCommand": "bash .devcontainer/postCreate.sh",
+
+  // ── 環境変数（ホストから渡す） ────────────────────────────────
+  "remoteEnv": {
+    "ANTHROPIC_API_KEY": "${localEnv:ANTHROPIC_API_KEY}"
+  },
+
+  // ── ポートフォワード ──────────────────────────────────────────
+  "forwardPorts": [],
+
+  // ── コンテナ内ユーザー ────────────────────────────────────────
+  "remoteUser": "devuser"
+}

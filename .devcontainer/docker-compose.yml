@@ -1,0 +1,56 @@
+version: "3.9"
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: .devcontainer/Dockerfile
+    image: claude-code-presentation-dev:latest
+
+    # ── ボリューム ────────────────────────────────────────────────────
+    volumes:
+      # リポジトリルートを /workspace にマウント
+      # ※ docker-compose.yml は .devcontainer/ 内にあるため .. でリポジトリルートを指す
+      - type: bind
+        source: ..
+        target: /workspace
+        consistency: cached
+      # npm グローバルキャッシュを永続化（再ビルド時の高速化）
+      - npm-global:/home/devuser/.npm-global
+      # pip キャッシュを永続化
+      - pip-cache:/home/devuser/.cache/pip
+      # LibreOffice ユーザー設定を永続化（初回起動の遅延回避）
+      - libreoffice-config:/home/devuser/.config/libreoffice
+
+    # ── 環境変数 ──────────────────────────────────────────────────────
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - TZ=Asia/Tokyo
+      - LANG=ja_JP.UTF-8
+
+    # ── その他設定 ────────────────────────────────────────────────────
+    # Claude Code の実行に必要なファイル操作権限
+    cap_add:
+      - SYS_PTRACE
+    security_opt:
+      - seccomp:unconfined
+
+    # コンテナをバックグラウンドで保持
+    stdin_open: true
+    tty: true
+
+    # ワーキングディレクトリ
+    working_dir: /workspace
+
+    # ── ヘルスチェック ────────────────────────────────────────────────
+    healthcheck:
+      test: ["CMD", "node", "--version"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+# ── 名前付きボリューム ────────────────────────────────────────────────
+volumes:
+  npm-global:
+  pip-cache:
+  libreoffice-config:
